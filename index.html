@@ -62,8 +62,25 @@ th{background:#f1f5f8;color:var(--navy);position:sticky;top:0}td small{display:b
    <label>البريد الإلكتروني</label><input id="loginEmail" type="email" autocomplete="username" placeholder="name@example.com">
    <label style="margin-top:10px">كلمة المرور</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="كلمة المرور">
    <button style="width:100%;margin-top:14px" onclick="login()">دخول</button>
+   <button class="secondary" type="button" onclick="showRecovery()" style="width:100%;margin-top:8px">نسيت كلمة المرور؟</button>
   </div>
-  <button class="secondary" type="button" onclick="toggleSignup()" style="width:100%;margin-top:10px">إنشاء حساب موظف جديد</button>
+  <button id="toggleSignupButton" class="secondary" type="button" onclick="toggleSignup()" style="width:100%;margin-top:10px">إنشاء حساب موظف جديد</button>
+  <div id="recoveryForm" class="hidden" style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">
+   <h3 style="margin:0 0 10px">استعادة كلمة المرور</h3>
+   <p class="muted">اكتب بريد حسابك، وسنرسل رابطًا آمنًا لتعيين كلمة مرور جديدة. لا تشارك الرابط أو كلمة المرور مع أحد.</p>
+   <label>البريد الإلكتروني</label><input id="recoveryEmail" type="email" autocomplete="email" placeholder="name@example.com">
+   <button style="width:100%;margin-top:12px" type="button" onclick="requestPasswordRecovery()">إرسال رابط الاستعادة</button>
+   <button class="secondary" style="width:100%;margin-top:8px" type="button" onclick="showLoginForm()">العودة لتسجيل الدخول</button>
+   <p id="recoveryMessage" class="muted" style="line-height:1.7"></p>
+  </div>
+  <div id="passwordUpdateForm" class="hidden" style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">
+   <h3 style="margin:0 0 10px">تعيين كلمة مرور جديدة</h3>
+   <p class="muted">اختر كلمة مرور جديدة من 8 أحرف على الأقل، ثم سجّل الدخول بها.</p>
+   <label>كلمة المرور الجديدة</label><input id="newPassword" type="password" autocomplete="new-password">
+   <label style="margin-top:10px">تأكيد كلمة المرور</label><input id="confirmNewPassword" type="password" autocomplete="new-password">
+   <button style="width:100%;margin-top:12px" type="button" onclick="setRecoveredPassword()">حفظ كلمة المرور الجديدة</button>
+   <p id="passwordUpdateMessage" class="muted" style="line-height:1.7"></p>
+  </div>
   <div id="signupForm" class="hidden" style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">
    <h3 style="margin:0 0 10px">إنشاء حساب الموظف</h3>
    <label>البريد الإلكتروني</label><input id="signupEmail" type="email" autocomplete="email" placeholder="employee@example.com">
@@ -141,7 +158,49 @@ async function api(path, options={}) {
  return data;
 }
 function rest(path, options={}) { return api('/rest/v1/' + path, options); }
-function authError(e) { $('loginError').textContent = e?.message || 'تعذر تسجيل الدخول. تحقق من البيانات وحاول مجددًا.'; }
+function authError(e) { $('loginError').style.color='#b42318'; $('loginError').textContent = e?.message || 'تعذر تسجيل الدخول. تحقق من البيانات وحاول مجددًا.'; }
+function showRecovery(){
+ $('loginForm').classList.add('hidden'); $('signupForm').classList.add('hidden'); $('passwordUpdateForm').classList.add('hidden');
+ $('recoveryForm').classList.remove('hidden'); $('toggleSignupButton').classList.add('hidden');
+ $('recoveryEmail').value=$('loginEmail').value.trim(); $('recoveryMessage').textContent=''; $('loginError').textContent='';
+}
+function showLoginForm(){
+ $('recoveryForm').classList.add('hidden'); $('passwordUpdateForm').classList.add('hidden'); $('signupForm').classList.add('hidden');
+ $('loginForm').classList.remove('hidden'); $('toggleSignupButton').classList.remove('hidden'); $('loginError').textContent='';
+}
+async function requestPasswordRecovery(){
+ const email=$('recoveryEmail').value.trim().toLowerCase();
+ $('recoveryMessage').style.color='#6b7b89'; $('recoveryMessage').textContent='';
+ if(!email || !email.includes('@')){$('recoveryMessage').style.color='#b42318';$('recoveryMessage').textContent='اكتب بريدًا إلكترونيًا صحيحًا.';return;}
+ try{
+  const redirect=location.origin+location.pathname;
+  await api('/auth/v1/recover?redirect_to='+encodeURIComponent(redirect),{method:'POST',body:{email}});
+  $('recoveryMessage').textContent='إذا كان البريد مسجلًا، سيصلك رابط الاستعادة. افحص الوارد والرسائل غير المرغوب فيها؛ قد يتأخر البريد قليلًا.';
+ }catch(e){$('recoveryMessage').style.color='#b42318';$('recoveryMessage').textContent='تعذر إرسال الرابط: '+e.message;}
+}
+async function setRecoveredPassword(){
+ const password=$('newPassword').value, confirmPassword=$('confirmNewPassword').value;
+ $('passwordUpdateMessage').style.color='#b42318'; $('passwordUpdateMessage').textContent='';
+ if(password.length<8){$('passwordUpdateMessage').textContent='اختر كلمة مرور من 8 أحرف على الأقل.';return;}
+ if(password!==confirmPassword){$('passwordUpdateMessage').textContent='كلمتا المرور غير متطابقتين.';return;}
+ try{
+  await api('/auth/v1/user',{method:'PUT',body:{password}});
+  session=null; loggedIn=null;
+  history.replaceState(null,document.title,location.pathname+location.search);
+  $('passwordUpdateForm').classList.add('hidden'); $('loginForm').classList.remove('hidden'); $('toggleSignupButton').classList.remove('hidden');
+  $('loginEmail').value=$('recoveryEmail').value.trim().toLowerCase(); $('loginPass').value='';
+  $('loginError').style.color='#16794b'; $('loginError').textContent='تم تغيير كلمة المرور. سجّل الدخول بالكلمة الجديدة.';
+ }catch(e){$('passwordUpdateMessage').textContent='تعذر تغيير كلمة المرور: '+e.message;}
+}
+function handleRecoveryRedirect(){
+ const params=new URLSearchParams(location.hash.startsWith('#')?location.hash.slice(1):location.hash);
+ const error=params.get('error_description')||params.get('error');
+ if(params.get('type')==='recovery' && params.get('access_token')){
+  session={access_token:params.get('access_token'),refresh_token:params.get('refresh_token'),token_type:params.get('token_type')||'bearer'};
+  $('loginForm').classList.add('hidden'); $('signupForm').classList.add('hidden'); $('recoveryForm').classList.add('hidden');
+  $('toggleSignupButton').classList.add('hidden'); $('passwordUpdateForm').classList.remove('hidden'); $('loginError').textContent='';
+ }else if(error){ $('loginError').style.color='#b42318'; $('loginError').textContent='تعذر فتح رابط الاستعادة: '+error; }
+}
 function localMonth() { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; }
 function initials(n){return String(n||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('');}
 
@@ -326,6 +385,7 @@ $('search').addEventListener('input',renderPeople);
 $('month').addEventListener('change',loadCurrent);
 $('photoInput').addEventListener('change',uploadPhoto);
 $('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+handleRecoveryRedirect();
 renderPeople();
 </script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6f9f0244aa8ee57',t:'MTc5ODIyMzY0Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6f9f0244aa8ee57',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body></html>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6fa1ceadc16ee90',t:'MTc5ODIyNTQ4MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6fa1ceadc16ee90',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body></html>
