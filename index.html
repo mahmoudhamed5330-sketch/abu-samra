@@ -144,6 +144,7 @@ let loggedIn = null;
 let session = null;
 let currentPhotoPath = null;
 const $ = id => document.getElementById(id);
+function normalizeEmail(value){return String(value??'').normalize('NFKC').replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,'').replace(/\s+/g,'').toLowerCase();}
 const monthKey = () => $('month').value;
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 
@@ -169,7 +170,7 @@ function showLoginForm(){
  $('loginForm').classList.remove('hidden'); $('toggleSignupButton').classList.remove('hidden'); $('loginError').textContent='';
 }
 async function requestPasswordRecovery(){
- const email=$('recoveryEmail').value.trim().toLowerCase();
+ const email=normalizeEmail($('recoveryEmail').value);
  $('recoveryMessage').style.color='#6b7b89'; $('recoveryMessage').textContent='';
  if(!email || !email.includes('@')){$('recoveryMessage').style.color='#b42318';$('recoveryMessage').textContent='اكتب بريدًا إلكترونيًا صحيحًا.';return;}
  try{
@@ -188,7 +189,7 @@ async function setRecoveredPassword(){
   session=null; loggedIn=null;
   history.replaceState(null,document.title,location.pathname+location.search);
   $('passwordUpdateForm').classList.add('hidden'); $('loginForm').classList.remove('hidden'); $('toggleSignupButton').classList.remove('hidden');
-  $('loginEmail').value=$('recoveryEmail').value.trim().toLowerCase(); $('loginPass').value='';
+  $('loginEmail').value=normalizeEmail($('recoveryEmail').value); $('loginPass').value='';
   $('loginError').style.color='#16794b'; $('loginError').textContent='تم تغيير كلمة المرور. سجّل الدخول بالكلمة الجديدة.';
  }catch(e){$('passwordUpdateMessage').textContent='تعذر تغيير كلمة المرور: '+e.message;}
 }
@@ -206,7 +207,7 @@ function initials(n){return String(n||'').trim().split(/\s+/).slice(0,2).map(x=>
 
 async function login(){
  $('loginError').textContent='';
- const email=$('loginEmail').value.trim().toLowerCase(), password=$('loginPass').value;
+ const email=normalizeEmail($('loginEmail').value), password=$('loginPass').value;
  if(!email || !password){authError(new Error('أدخل البريد الإلكتروني وكلمة المرور.'));return;}
  try {
   const result=await api('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});
@@ -222,7 +223,7 @@ function toggleSignup(){
 }
 async function signup(){
  $('signupMessage').style.color=''; $('signupMessage').textContent='';
- const email=$('signupEmail').value.trim().toLowerCase(), password=$('signupPass').value, confirmPassword=$('signupConfirm').value;
+ const email=normalizeEmail($('signupEmail').value), password=$('signupPass').value, confirmPassword=$('signupConfirm').value;
  if(!email || !email.includes('@')){$('signupMessage').textContent='اكتب بريدًا إلكترونيًا صحيحًا.';return;}
  if(password.length<8){$('signupMessage').textContent='اختر كلمة مرور من 8 أحرف على الأقل.';return;}
  if(password!==confirmPassword){$('signupMessage').textContent='كلمتا المرور غير متطابقتين.';return;}
@@ -237,7 +238,7 @@ async function signup(){
 }
 
 async function enterApp(){
- const email=session.user.email.toLowerCase();
+ const email=normalizeEmail(session.user.email);
  const access=await rest(`user_access?select=email,role,employee_id&email=eq.${encodeURIComponent(email)}`);
  if(!access?.length) throw new Error('هذا الحساب غير مرتبط بمدير أو موظف. اطلب من المدير ربط بريدك.');
  const grant=access[0];
@@ -388,4 +389,4 @@ $('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
 handleRecoveryRedirect();
 renderPeople();
 </script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6fa1ceadc16ee90',t:'MTc5ODIyNTQ4MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6fa1ceadc16ee90',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body></html>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6fa3ad21ba2ed17',t:'MTc5ODIyNjcwNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6fa3ad21ba2ed17',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body></html>
