@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أبو سمرة | تقييم الموظفين</title>
+<style>
+:root{--navy:#173b58;--blue:#23648a;--bg:#f3f6f9;--line:#e1e8ef;--ink:#203040;--muted:#6b7b89}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(135deg,#173b58,#23648a);color:white;padding:22px 16px}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+h1{margin:0;font-size:27px}header p{margin:7px 0 0;color:#d9e7f0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+button,.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:#fff;font-weight:bold;cursor:pointer}
+button.secondary{background:#e8eef3;color:var(--navy)}button.light{background:white;color:var(--navy)}
+input,textarea,select{font:inherit;border:1px solid #ccd7e0;border-radius:9px;padding:10px;background:white;color:var(--ink);width:100%}
+input[type=number]{min-width:75px}label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 3px 12px #1b344408}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stat{background:white;border:1px solid var(--line);border-radius:13px;padding:13px}.stat b{font-size:22px;display:block;color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.person{background:white;border:1px solid var(--line);border-radius:14px;padding:15px;cursor:pointer;transition:.15s}
+.person:hover{border-color:#78a9c7;transform:translateY(-2px)}
+.person strong{display:block;font-size:17px;margin:8px 0}.person small{color:var(--muted)}
+.avatar{width:44px;height:44px;border-radius:50%;background:#e5f0f7;color:var(--navy);display:grid;place-items:center;font-weight:bold}
+.hidden{display:none!important}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+table{width:100%;border-collapse:collapse;min-width:760px}th,td{border-bottom:1px solid var(--line);padding:10px;text-align:right;vertical-align:top;font-size:13px}
+th{background:#f1f5f8;color:var(--navy);position:sticky;top:0}td small{display:block;color:var(--muted);margin-top:5px;line-height:1.5}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+.score{font-weight:bold;color:var(--navy);white-space:nowrap}.pill{background:#eaf2f7;color:var(--navy);padding:5px 9px;border-radius:20px;font-size:12px}
+.photo{width:68px;height:68px;object-fit:cover;border-radius:12px;background:#edf2f6}
+.progress{height:9px;background:#e8edf1;border-radius:10px;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;background:#2d8a70;width:0}
+.criteria-list{display:grid;grid-template-columns:1fr;gap:10px;margin-top:13px}
+.criterion-card{border:1px solid var(--line);border-radius:13px;padding:13px;background:#fff}
+.criterion-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.criterion-name{font-weight:bold;line-height:1.6;font-size:14px;flex:1}
+.criterion-weight{white-space:nowrap;background:#eaf2f7;color:var(--navy);border-radius:9px;padding:5px 8px;font-size:12px;font-weight:bold}
+.criterion-inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.criterion-inputs label{margin-bottom:5px}
+.criterion-inputs input{min-width:0}
+.criterion-result{background:#f4f7f9;border-radius:9px;padding:9px;font-weight:bold;color:var(--navy);text-align:center}
+.criterion-details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.criterion-details summary{cursor:pointer;color:var(--blue);font-size:13px;font-weight:bold;list-style:none}
+.criterion-details summary::-webkit-details-marker{display:none}
+.criterion-details summary:after{content:"＋";float:left;font-size:16px}
+.criterion-details[open] summary:after{content:"−"}
+.criterion-detail-text{font-size:13px;line-height:1.7;color:var(--muted);padding:8px 2px 0}
+.criterion-detail-text b{color:var(--ink);display:block;margin-top:6px}
+@media(min-width:760px){.criteria-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.criterion-card{padding:11px}.criterion-name{font-size:13px}.criterion-inputs{gap:8px}.criterion-inputs input{padding:9px 7px}}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.muted{color:var(--muted);font-size:12px}
+@media(max-width:600px){h1{font-size:23px}.wrap{padding:11px}.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:10px}.stat b{font-size:18px}}
+@media print{header,.no-print,.actions{display:none!important}body{background:white}.wrap{max-width:none;padding:0}.panel{box-shadow:none;border:0}.table-wrap{overflow:visible}table{min-width:0;font-size:10px}th,td{font-size:10px;padding:5px}}
+.brand{display:flex;align-items:center;gap:14px}.brand-logo{width:84px;height:84px;object-fit:cover;border-radius:16px;box-shadow:0 5px 18px #0b22352b;flex:none}@media(max-width:600px){.brand-logo{width:68px;height:68px}}
+</style></head>
+<body>
+<header><div class="wrap top"><div class="brand"><img class="brand-logo" src="data:image/webp;base64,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" alt="شعار أبو سمرة"><div><h1>أبو سمرة</h1><p>نظام تقييم ومتابعة الموظفين</p></div></div><span class="pill" style="background:#ffffff20;color:white">إدارة الحسابات</span></div></header>
+<section id="loginScreen" class="wrap" style="max-width:520px;margin:28px auto">
+ <div class="panel">
+  <h2 style="margin-top:0">تسجيل الدخول – أبو سمرة</h2>
+  <p class="muted">دخول آمن عبر Supabase. يستطيع الموظف إنشاء حساب؛ ولا يرى بيانات الموظفين إلا بعد ربطه من المدير.</p>
+  <div id="loginForm">
+   <label>البريد الإلكتروني</label><input id="loginEmail" type="email" autocomplete="username" placeholder="name@example.com">
+   <label style="margin-top:10px">كلمة المرور</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="كلمة المرور">
+   <button style="width:100%;margin-top:14px" onclick="login()">دخول</button>
+   <button class="secondary" type="button" onclick="showRecovery()" style="width:100%;margin-top:8px">نسيت كلمة المرور؟</button>
+  </div>
+  <button id="toggleSignupButton" class="secondary" type="button" onclick="toggleSignup()" style="width:100%;margin-top:10px">إنشاء حساب موظف جديد</button>
+  <div id="recoveryForm" class="hidden" style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">
+   <h3 style="margin:0 0 10px">استعادة كلمة المرور</h3>
+   <p class="muted">اكتب بريد حسابك، وسنرسل رابطًا آمنًا لتعيين كلمة مرور جديدة. لا تشارك الرابط أو كلمة المرور مع أحد.</p>
+   <label>البريد الإلكتروني</label><input id="recoveryEmail" type="email" autocomplete="email" placeholder="name@example.com">
+   <button style="width:100%;margin-top:12px" type="button" onclick="requestPasswordRecovery()">إرسال رابط الاستعادة</button>
+   <button class="secondary" style="width:100%;margin-top:8px" type="button" onclick="showLoginForm()">العودة لتسجيل الدخول</button>
+   <p id="recoveryMessage" class="muted" style="line-height:1.7"></p>
+  </div>
+  <div id="passwordUpdateForm" class="hidden" style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">
+   <h3 style="margin:0 0 10px">تعيين كلمة مرور جديدة</h3>
+   <p class="muted">اختر كلمة مرور جديدة من 8 أحرف على الأقل، ثم سجّل الدخول بها.</p>
+   <label>كلمة المرور الجديدة</label><input id="newPassword" type="password" autocomplete="new-password">
+   <label style="margin-top:10px">تأكيد كلمة المرور</label><input id="confirmNewPassword" type="password" autocomplete="new-password">
+   <button style="width:100%;margin-top:12px" type="button" onclick="setRecoveredPassword()">حفظ كلمة المرور الجديدة</button>
+   <p id="passwordUpdateMessage" class="muted" style="line-height:1.7"></p>
+  </div>
+  <div id="signupForm" class="hidden" style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">
+   <h3 style="margin:0 0 10px">إنشاء حساب الموظف</h3>
+   <label>البريد الإلكتروني</label><input id="signupEmail" type="email" autocomplete="email" placeholder="employee@example.com">
+   <label style="margin-top:10px">كلمة مرور جديدة (8 أحرف على الأقل)</label><input id="signupPass" type="password" autocomplete="new-password">
+   <label style="margin-top:10px">تأكيد كلمة المرور</label><input id="signupConfirm" type="password" autocomplete="new-password">
+   <button style="width:100%;margin-top:14px" onclick="signup()">إنشاء الحساب</button>
+   <button class="secondary" type="button" style="width:100%;margin-top:8px" onclick="toggleSignup()">العودة لتسجيل الدخول</button>
+   <p id="signupMessage" class="muted" style="line-height:1.7"></p>
+  </div>
+  <p id="loginError" style="color:#b42318;font-size:13px"></p>
+  <div class="muted" style="margin-top:12px">حساب المدير يُنشأ من <a href="https://supabase.com/dashboard/project/pjryghgprqftphjjrgvb/auth/users" target="_blank" rel="noopener">لوحة Supabase Auth</a>. بعد إنشاء الحساب، يتأكد المدير من هوية الموظف ويربط بريده بسجله؛ ولن يرى الموظف بيانات غيره.</div>
+ </div>
+</section>
+<main class="wrap hidden" id="appMain">
+<div class="top no-print" style="margin-bottom:12px"><span id="welcomeUser" class="pill"></span><button class="secondary" onclick="logout()">تسجيل الخروج</button></div>
+<section id="home">
+ <div class="top"><div><h2>الموظفون</h2><p class="muted">اختر اسم الموظف لفتح نموذج تقييمه الخاص.</p></div><input id="search" placeholder="ابحث باسم الموظف أو الوظيفة..." style="max-width:300px"></div>
+ <div class="stats"><div class="stat"><b id="count">8</b><span class="muted">عدد الموظفين</span></div><div class="stat"><b>6</b><span class="muted">مسميات وظيفية</span></div><div class="stat"><b>محفوظ</b><span class="muted">سحابيًا</span></div></div>
+ <div id="people" class="grid"></div>
+ <section id="accountPanel" class="panel hidden no-print">
+  <h3 style="margin-top:0">إدارة حسابات الموظفين</h3>
+  <p class="muted">اربط كل موظف ببريد حسابه في Supabase Auth. إنشاء المستخدم وكلمة مروره يتمان من لوحة Supabase؛ لا تُخزَّن كلمات المرور هنا.</p>
+  <div id="accountRows" class="grid"></div>
+  <button style="margin-top:12px" onclick="saveEmployeeAccess()">حفظ ربط الحسابات</button>
+  <p id="accountMessage" class="muted"></p>
+ </section>
+</section>
+<section id="detail" class="hidden">
+ <div class="row no-print" style="justify-content:space-between"><button class="secondary" onclick="goHome()">→ رجوع للموظفين</button><span class="muted">التعديلات تُحفظ على نفس الجهاز والمتصفح</span></div>
+ <div class="panel">
+  <div class="row">
+   <div style="flex:0 0 auto"><img id="photoPreview" class="photo" alt="صورة الموظف"></div>
+   <div style="flex:3"><h2 id="empName" style="margin:0 0 6px"></h2><span id="empRole" class="pill"></span></div>
+   <div style="flex:1;min-width:140px"><label>شهر التقييم</label><input id="month" type="month"></div>
+  </div>
+  <div class="row no-print" style="margin-top:12px">
+   <div><label>إضافة صورة الموظف</label><input id="photoInput" type="file" accept="image/*"></div>
+   <div><label>حالة التقييم</label><select id="status"><option>مسودة</option><option>مكتمل</option><option>تمت المراجعة</option></select></div>
+  </div>
+ </div>
+ <div class="stats">
+  <div class="stat"><b id="maxScore">100</b><span class="muted">الدرجة القصوى</span></div>
+  <div class="stat"><b id="earned">0</b><span class="muted">الدرجة المحققة</span></div>
+  <div class="stat"><b id="rating">ضعيف</b><span class="muted">التقدير العام</span></div>
+ </div>
+ <div class="panel"><div class="top"><h3 style="margin:0">عناصر التقييم</h3><span class="muted">أدخل نسبة الإنجاز لكل عنصر</span></div>
+  <div class="progress"><i id="progressBar"></i></div>
+  <div id="criteriaBody" class="criteria-list"></div>
+ </div>
+ <div class="panel"><h3 style="margin-top:0">ملاحظات ومتابعة</h3><label>ملاحظة التقييم</label><textarea id="notes" rows="3" placeholder="اكتب الملاحظات أو أسباب الخصم..."></textarea><div class="muted" id="savedAt" style="margin-top:8px"></div>
+  <div class="actions no-print"><button onclick="saveCurrent()">حفظ التقييم</button><button class="secondary" onclick="window.print()">طباعة / حفظ PDF</button><button class="secondary" onclick="resetCurrent()">إعادة نسب الإنجاز إلى 100%</button></div>
+ </div>
+</section>
+</main>
+<script>
+const SUPABASE_URL = 'https://pjryghgprqftphjjrgvb.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_4dkqvhTSv0yfjUvuTgXzJA_dbOGm11R';
+let employees = [];
+let current = null;
+let loggedIn = null;
+let session = null;
+let currentPhotoPath = null;
+const $ = id => document.getElementById(id);
+const monthKey = () => $('month').value;
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+async function api(path, options={}) {
+ const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${session?.access_token || SUPABASE_KEY}`, ...(options.headers||{}) };
+ if (options.body && !(options.body instanceof Blob)) headers['Content-Type'] = 'application/json';
+ const response = await fetch(SUPABASE_URL + path, { ...options, headers,
+  body: options.body && !(options.body instanceof Blob) ? JSON.stringify(options.body) : options.body });
+ const text = await response.text(); let data = null;
+ try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+ if (!response.ok) throw new Error(data?.msg || data?.message || data?.error_description || data?.error || `خطأ اتصال (${response.status})`);
+ return data;
+}
+function rest(path, options={}) { return api('/rest/v1/' + path, options); }
+function authError(e) { $('loginError').style.color='#b42318'; $('loginError').textContent = e?.message || 'تعذر تسجيل الدخول. تحقق من البيانات وحاول مجددًا.'; }
+function showRecovery(){
+ $('loginForm').classList.add('hidden'); $('signupForm').classList.add('hidden'); $('passwordUpdateForm').classList.add('hidden');
+ $('recoveryForm').classList.remove('hidden'); $('toggleSignupButton').classList.add('hidden');
+ $('recoveryEmail').value=$('loginEmail').value.trim(); $('recoveryMessage').textContent=''; $('loginError').textContent='';
+}
+function showLoginForm(){
+ $('recoveryForm').classList.add('hidden'); $('passwordUpdateForm').classList.add('hidden'); $('signupForm').classList.add('hidden');
+ $('loginForm').classList.remove('hidden'); $('toggleSignupButton').classList.remove('hidden'); $('loginError').textContent='';
+}
+async function requestPasswordRecovery(){
+ const email=$('recoveryEmail').value.trim().toLowerCase();
+ $('recoveryMessage').style.color='#6b7b89'; $('recoveryMessage').textContent='';
+ if(!email || !email.includes('@')){$('recoveryMessage').style.color='#b42318';$('recoveryMessage').textContent='اكتب بريدًا إلكترونيًا صحيحًا.';return;}
+ try{
+  const redirect=location.origin+location.pathname;
+  await api('/auth/v1/recover?redirect_to='+encodeURIComponent(redirect),{method:'POST',body:{email}});
+  $('recoveryMessage').textContent='إذا كان البريد مسجلًا، سيصلك رابط الاستعادة. افحص الوارد والرسائل غير المرغوب فيها؛ قد يتأخر البريد قليلًا.';
+ }catch(e){$('recoveryMessage').style.color='#b42318';$('recoveryMessage').textContent='تعذر إرسال الرابط: '+e.message;}
+}
+async function setRecoveredPassword(){
+ const password=$('newPassword').value, confirmPassword=$('confirmNewPassword').value;
+ $('passwordUpdateMessage').style.color='#b42318'; $('passwordUpdateMessage').textContent='';
+ if(password.length<8){$('passwordUpdateMessage').textContent='اختر كلمة مرور من 8 أحرف على الأقل.';return;}
+ if(password!==confirmPassword){$('passwordUpdateMessage').textContent='كلمتا المرور غير متطابقتين.';return;}
+ try{
+  await api('/auth/v1/user',{method:'PUT',body:{password}});
+  session=null; loggedIn=null;
+  history.replaceState(null,document.title,location.pathname+location.search);
+  $('passwordUpdateForm').classList.add('hidden'); $('loginForm').classList.remove('hidden'); $('toggleSignupButton').classList.remove('hidden');
+  $('loginEmail').value=$('recoveryEmail').value.trim().toLowerCase(); $('loginPass').value='';
+  $('loginError').style.color='#16794b'; $('loginError').textContent='تم تغيير كلمة المرور. سجّل الدخول بالكلمة الجديدة.';
+ }catch(e){$('passwordUpdateMessage').textContent='تعذر تغيير كلمة المرور: '+e.message;}
+}
+function handleRecoveryRedirect(){
+ const params=new URLSearchParams(location.hash.startsWith('#')?location.hash.slice(1):location.hash);
+ const error=params.get('error_description')||params.get('error');
+ if(params.get('type')==='recovery' && params.get('access_token')){
+  session={access_token:params.get('access_token'),refresh_token:params.get('refresh_token'),token_type:params.get('token_type')||'bearer'};
+  $('loginForm').classList.add('hidden'); $('signupForm').classList.add('hidden'); $('recoveryForm').classList.add('hidden');
+  $('toggleSignupButton').classList.add('hidden'); $('passwordUpdateForm').classList.remove('hidden'); $('loginError').textContent='';
+ }else if(error){ $('loginError').style.color='#b42318'; $('loginError').textContent='تعذر فتح رابط الاستعادة: '+error; }
+}
+function localMonth() { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; }
+function initials(n){return String(n||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('');}
+
+async function login(){
+ $('loginError').textContent='';
+ const email=$('loginEmail').value.trim().toLowerCase(), password=$('loginPass').value;
+ if(!email || !password){authError(new Error('أدخل البريد الإلكتروني وكلمة المرور.'));return;}
+ try {
+  const result=await api('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});
+  session=result;
+  await enterApp();
+ } catch(e) { session=null; loggedIn=null; authError(e); }
+}
+function toggleSignup(){
+ const open=$('signupForm').classList.contains('hidden');
+ $('signupForm').classList.toggle('hidden',!open);
+ $('loginForm').classList.toggle('hidden',open);
+ $('loginError').textContent=''; $('signupMessage').textContent='';
+}
+async function signup(){
+ $('signupMessage').style.color=''; $('signupMessage').textContent='';
+ const email=$('signupEmail').value.trim().toLowerCase(), password=$('signupPass').value, confirmPassword=$('signupConfirm').value;
+ if(!email || !email.includes('@')){$('signupMessage').textContent='اكتب بريدًا إلكترونيًا صحيحًا.';return;}
+ if(password.length<8){$('signupMessage').textContent='اختر كلمة مرور من 8 أحرف على الأقل.';return;}
+ if(password!==confirmPassword){$('signupMessage').textContent='كلمتا المرور غير متطابقتين.';return;}
+ try{
+  const isWeb=['http:','https:'].includes(location.protocol);
+  const redirect=isWeb ? '?redirect_to='+encodeURIComponent(location.href.split('#')[0]) : '';
+  await api('/auth/v1/signup'+redirect,{method:'POST',body:{email,password}});
+  $('signupMessage').textContent='تم إنشاء الحساب. اطلب من المدير التأكد من هويتك وربط بريدك بسجلك. لن تظهر لك التقييمات قبل الربط؛ بعده سجّل الدخول بنفس البريد وكلمة مرور التطبيق.';
+  $('signupMessage').style.color='#23648a';
+  $('signupPass').value=''; $('signupConfirm').value='';
+ }catch(e){$('signupMessage').textContent='تعذر إنشاء الحساب: '+e.message;$('signupMessage').style.color='#b42318';}
+}
+
+async function enterApp(){
+ const email=session.user.email.toLowerCase();
+ const access=await rest(`user_access?select=email,role,employee_id&email=eq.${encodeURIComponent(email)}`);
+ if(!access?.length) throw new Error('هذا الحساب غير مرتبط بمدير أو موظف. اطلب من المدير ربط بريدك.');
+ const grant=access[0];
+ loggedIn={type:grant.role,name:grant.role==='manager'?'عبد العزيز رياض':'',email,employeeId:grant.employee_id};
+const rows=await rest('employees?select=id,source,name,role,max_score,display_order,criteria&order=display_order.asc');
+  employees=(rows||[]).map(e=>({...e,criteria:e.criteria||[]}));
+ if(loggedIn.type==='employee'){
+  const own=employees.find(e=>e.id===grant.employee_id);
+  if(!own) throw new Error('لم يُعثر على سجل الموظف المرتبط بهذا الحساب.');
+  loggedIn.name=own.name;
+ }
+ $('loginScreen').classList.add('hidden'); $('appMain').classList.remove('hidden');
+ $('welcomeUser').textContent=(loggedIn.type==='manager'?'المدير: ':'الموظف: ')+loggedIn.name;
+ if(loggedIn.type==='manager'){
+  $('home').classList.remove('hidden'); $('detail').classList.add('hidden'); $('accountPanel').classList.remove('hidden');
+  renderPeople(); await renderAccountRows();
+ } else {
+  $('home').classList.add('hidden'); $('accountPanel').classList.add('hidden');
+  await openEmployee(employees.find(e=>e.id===loggedIn.employeeId));
+ }
+}
+async function logout(){
+ try { if(session?.access_token) await api('/auth/v1/logout',{method:'POST'}); } catch {}
+ session=null; loggedIn=null; current=null; employees=[];
+ $('appMain').classList.add('hidden'); $('loginScreen').classList.remove('hidden');
+ $('loginPass').value=''; $('loginEmail').value=''; $('loginError').textContent='';
+}
+function renderPeople(){
+ const q=$('search').value.trim().toLowerCase(); $('people').innerHTML='';
+ const filtered=employees.filter(e=>(e.name+' '+e.role).toLowerCase().includes(q));
+ filtered.forEach(e=>{
+  const d=document.createElement('div'); d.className='person'; d.onclick=()=>openEmployee(e);
+  d.innerHTML=`<div class="avatar">${escapeHtml(initials(e.name))}</div><strong>${escapeHtml(e.name)}</strong><small>${escapeHtml(e.role)}</small><div style="margin-top:12px"><span class="pill">${e.criteria.length} عنصر تقييم</span> <span class="pill">من ${e.max_score} درجة</span></div>`;
+  $('people').appendChild(d);
+ });
+ $('count').textContent=employees.length;
+}
+async function renderAccountRows(){
+ const assignments=await rest('user_access?select=email,role,employee_id&role=eq.employee');
+ $('accountRows').innerHTML='';
+ employees.forEach(e=>{
+  const currentRow=(assignments||[]).find(x=>x.employee_id===e.id);
+  const box=document.createElement('div'); box.className='panel'; box.style.margin='0';
+  const name=document.createElement('b'); name.textContent=e.name;
+  const meta=document.createElement('div'); meta.className='muted'; meta.style.margin='5px 0'; meta.textContent=`${e.role} · ${e.criteria.length} عنصر تقييم`;
+  const label=document.createElement('label'); label.textContent='بريد حساب الموظف';
+  const input=document.createElement('input'); input.type='email'; input.placeholder='employee@example.com'; input.value=currentRow?.email||''; input.dataset.employeeId=e.id;
+  box.append(name,meta,label,input); $('accountRows').appendChild(box);
+ });
+}
+async function saveEmployeeAccess(){
+ if(loggedIn?.type!=='manager')return;
+ $('accountMessage').textContent='جارٍ الحفظ…';
+ try{
+  const assignments=await rest('user_access?select=email,role,employee_id&role=eq.employee');
+  const inputs=[...document.querySelectorAll('[data-employee-id]')];
+  const seen=new Set();
+  for(const input of inputs){
+   const id=input.dataset.employeeId, next=input.value.trim().toLowerCase();
+   if(next && (!next.includes('@') || seen.has(next) || next===loggedIn.email)) throw new Error('تحقق من عناوين البريد؛ يجب أن يكون كل بريد صالحًا وفريدًا وغير مستخدم لحساب المدير.');
+   if(next) seen.add(next);
+   const existing=(assignments||[]).find(x=>x.employee_id===id);
+   if(existing && existing.email!==next){
+    await rest(`user_access?email=eq.${encodeURIComponent(existing.email)}&role=eq.employee`,{method:'DELETE'});
+   }
+   if(next && (!existing || existing.email!==next)){
+    await rest('user_access?on_conflict=email',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{email:next,role:'employee',employee_id:id}});
+   }
+  }
+  $('accountMessage').textContent='تم حفظ ربط الحسابات. تأكد أن كل مستخدم موجود في Supabase Auth.';
+  await renderAccountRows();
+ }catch(e){$('accountMessage').textContent='تعذر الحفظ: '+e.message;}
+}
+async function openEmployee(e){
+ if(!e)return;
+ if(loggedIn?.type==='employee' && loggedIn.employeeId!==e.id)return;
+ current=e; $('home').classList.add('hidden'); $('detail').classList.remove('hidden');
+ $('empName').textContent=e.name; $('empRole').textContent=e.role; $('maxScore').textContent=e.max_score;
+ $('month').value=localMonth(); $('photoPreview').src=''; $('photoInput').value=''; currentPhotoPath=null;
+ await loadCurrent();
+}
+function goHome(){if(loggedIn?.type==='employee')return;$('detail').classList.add('hidden');$('home').classList.remove('hidden');current=null;}
+async function signedPhoto(path){
+ if(!path)return '';
+ const data=await api('/storage/v1/object/sign/employee-photos/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',body:{expiresIn:3600}});
+ return new URL(data.signedURL,SUPABASE_URL).href;
+}
+async function loadCurrent(){
+ if(!current || !monthKey())return;
+ try{
+  const rows=await rest(`evaluations?select=*&employee_id=eq.${encodeURIComponent(current.id)}&evaluation_month=eq.${monthKey()}-01`);
+  const saved=rows?.[0]||null, rates=saved?.rates||current.criteria.map(()=>100);
+  $('notes').value=saved?.notes||''; $('status').value=saved?.status||'مسودة'; currentPhotoPath=saved?.photo_path||null;
+  $('photoPreview').src=currentPhotoPath?await signedPhoto(currentPhotoPath):'';
+  $('criteriaBody').innerHTML='';
+  current.criteria.forEach((c,i)=>{
+   const card=document.createElement('article'); card.className='criterion-card';
+   card.innerHTML=`<div class="criterion-head"><div class="criterion-name">${escapeHtml(c.name)}</div><span class="criterion-weight">${c.weight} درجة</span></div>
+    <div class="criterion-inputs"><div><label>نسبة الإنجاز %</label><input type="number" min="0" max="100" step="1" value="${Math.max(0,Math.min(100,Number(rates[i]??100)))}" data-index="${i}" class="rate"></div>
+    <div><label>الدرجة المحققة</label><div class="criterion-result score" id="score-${i}">0</div></div></div>
+    <details class="criterion-details"><summary>عرض المستهدف ومعيار القياس</summary><div class="criterion-detail-text"><b>المستهدف</b>${escapeHtml(c.target||'غير محدد')}<b>معيار القياس</b>${escapeHtml(c.measure||'غير محدد')}</div></details>`;
+   $('criteriaBody').appendChild(card);
+  });
+  document.querySelectorAll('.rate').forEach(el=>el.addEventListener('input',calculate)); calculate();
+  const employeeMode=loggedIn?.type==='employee';
+  document.querySelectorAll('.rate').forEach(x=>x.disabled=employeeMode);
+  $('notes').readOnly=employeeMode; $('status').disabled=employeeMode; $('photoInput').disabled=employeeMode;
+  $('detail').querySelectorAll('.actions button').forEach((b,i)=>{if(i!==1)b.classList.toggle('hidden',employeeMode)});
+  $('detail').querySelector('.row.no-print button')?.classList.toggle('hidden',employeeMode);
+  $('savedAt').textContent=saved?.updated_at?'آخر حفظ: '+new Date(saved.updated_at).toLocaleString('ar-EG'):'لم يتم حفظ تقييم لهذا الشهر بعد.';
+ }catch(e){$('savedAt').textContent='تعذر تحميل التقييم: '+e.message;}
+}
+function calculate(){
+ if(!current)return; let total=0;
+ document.querySelectorAll('.rate').forEach(el=>{
+  const v=Math.max(0,Math.min(100,Number(el.value)||0)), i=Number(el.dataset.index);
+  const score=Number(current.criteria[i].weight)*v/100; total+=score; $('score-'+i).textContent=score.toFixed(2);
+ });
+ $('earned').textContent=total.toFixed(2);
+ const pct=total/Number(current.max_score)*100;
+ $('progressBar').style.width=Math.min(100,pct)+'%';
+ $('rating').textContent=pct>=90?'ممتاز':pct>=80?'جيد جدًا':pct>=70?'جيد':pct>=60?'مقبول':'ضعيف';
+}
+async function saveCurrent(){
+ if(!current || loggedIn?.type!=='manager')return;
+ const rates=[...document.querySelectorAll('.rate')].map(x=>Math.max(0,Math.min(100,Number(x.value)||0)));
+ const payload={employee_id:current.id,evaluation_month:monthKey()+'-01',rates,notes:$('notes').value,status:$('status').value,photo_path:currentPhotoPath,modified_by:loggedIn.email};
+ try{
+  const rows=await rest('evaluations?on_conflict=employee_id,evaluation_month',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:[payload]});
+  $('savedAt').textContent='آخر حفظ: '+new Date(rows?.[0]?.updated_at||Date.now()).toLocaleString('ar-EG');
+ }catch(e){$('savedAt').textContent='تعذر الحفظ: '+e.message;}
+}
+function resetCurrent(){document.querySelectorAll('.rate').forEach(x=>x.value=100);calculate();}
+async function uploadPhoto(e){
+ const file=e.target.files?.[0]; if(!file||!current||loggedIn?.type!=='manager')return;
+ if(file.size>5*1024*1024){$('savedAt').textContent='حجم الصورة يتجاوز 5 ميغابايت.';return;}
+ try{
+  const month=monthKey(), safe=file.name.replace(/[^\w.\-ء-ي]/g,'_');
+  const path=`${current.id}/${month}/${crypto.randomUUID()}-${safe}`;
+  await api('/storage/v1/object/employee-photos/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{'Content-Type':file.type||'application/octet-stream','x-upsert':'true'},body:file});
+  currentPhotoPath=path; $('photoPreview').src=URL.createObjectURL(file); await saveCurrent();
+ }catch(err){$('savedAt').textContent='تعذر رفع الصورة: '+err.message;}
+}
+$('search').addEventListener('input',renderPeople);
+$('month').addEventListener('change',loadCurrent);
+$('photoInput').addEventListener('change',uploadPhoto);
+$('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+handleRecoveryRedirect();
+renderPeople();
+</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6fa1ceadc16ee90',t:'MTc5ODIyNTQ4MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6fa1ceadc16ee90',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body></html>
